@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext('2d');
 const WORLD={w:960,h:720,shore:{x:385,y:357,rx:321,ry:267},dock:{x:735,y:405},workshop:{x:245,y:275},market:{x:435,y:275}};
-let vw=0,vh=0,dpr=1,last=0,toastTimer=0,active=null,lastPrompt='';
+let vw=0,vh=0,dpr=1,last=0,toastTimer=0,active=null,lastPrompt='',lastDockState=false;
 const saveKey='oceanQuestIslandSave';
 const s={x:385,y:430,mode:'land',coins:120,level:1,xp:0,caught:0,boat:1,rod:1,inventory:{}};
 const move={x:0,y:0};
