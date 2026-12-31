@@ -5,7 +5,7 @@ let vw=0,vh=0,dpr=1,last=0,toastTimer=0,active=null,lastPrompt='',lastDockState=
 const fishing={phase:'idle',wait:0,biteLeft:0,tension:0,progress:0,fishIndex:0};
 const saveKey='oceanQuestIslandSave';
 // Incrementa TEST_RESET_VERSION em cada atualização durante a fase de testes para iniciar uma sessão limpa.
-const TEST_RESET_VERSION=1;
+const TEST_RESET_VERSION=2;
 const s={x:385,y:430,mode:'land',coins:120,level:1,xp:0,caught:0,boat:1,rod:1,inventory:{}};
 const move={x:0,y:0};
 const fish=[['Sardinha','🐟',8],['Dourada','🐠',16],['Peixe-balão','🐡',23],['Atum','🐟',35],['Pérola','🦪',60]];
@@ -18,6 +18,7 @@ function distance(x,y,p){return Math.hypot(x-p.x,y-p.y)}
 function nearDock(){return distance(s.x,s.y,WORLD.dock)<88}
 function onIsland(x,y){const dx=(x-385)/315,dy=(y-365)/260;return dx*dx+dy*dy<.91||(x>565&&x<815&&y>370&&y<450)}
 function onWater(x,y){const dx=(x-385)/321,dy=(y-357)/267;return dx*dx+dy*dy>1.16&&x>45&&x<930&&y>55&&y<675}
+function walkableLand(x,y){const dx=(x-385)/315,dy=(y-365)/260;const islandBody=dx*dx+dy*dy<.91;const dockWalkway=x>=575&&x<=755&&y>=382&&y<=418;return islandBody||dockWalkway}
 function landTarget(){if(distance(s.x,s.y,WORLD.dock)<112)return 'dock';if(distance(s.x,s.y,WORLD.workshop)<77)return 'shop';if(distance(s.x,s.y,WORLD.market)<77)return 'market';return 'none'}
 function sync(){ $('coins').textContent=s.coins;$('level').textContent=s.level;$('place').textContent=s.mode==='land'?'SUNSHORE ISLAND':'BAÍA DE SUNSHORE';let prompt='';if(s.mode==='land'){const target=landTarget();if(target==='dock'){prompt='⚓<small>EMBARCAR</small>';$('quest').textContent='O barco espera por ti no cais.'}else if(target==='shop'){prompt='🛒<small>LOJA</small>';$('quest').textContent='Compra equipamento e prepara melhorias para o teu barco.'}else if(target==='market'){prompt='🐟<small>VENDER PEIXE</small>';$('quest').textContent='Leva as tuas capturas à peixaria.'}else{prompt='👋<small>INTERAGIR</small>';$('quest').textContent='Explora a ilha, visita a loja e a peixaria.'}}else if(nearDock()){prompt='🏝️<small>ATRACAR</small>';$('quest').textContent='Estás junto ao cais. Regressa à ilha.'}else if(fishing.phase==='waiting'){prompt='⏳<small>ESPERAR</small>';$('quest').textContent='A linha está na água. Observa a boia...'}else if(fishing.phase==='bite'){prompt='‼️<small>PUXAR!</small>';$('quest').textContent='A boia mexeu! Carrega agora para ferrar o peixe.'}else if(fishing.phase==='fight'){prompt='🎣<small>RECOLHER</small>';$('quest').textContent='Peixe na linha · progresso '+Math.round(fishing.progress)+'% · tensão '+Math.round(fishing.tension)+'%';}else{prompt='🎣<small>LANÇAR LINHA</small>';$('quest').textContent='Procura um bom sítio e lança a linha. Cada espécie exige paciência.'}if(prompt!==lastPrompt){$('action').innerHTML=prompt;lastPrompt=prompt}}
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -65,9 +66,9 @@ function bag(){const rows=Object.entries(s.inventory);const html=rows.length?row
 function interact(){if(s.mode==='land'){const target=landTarget();if(target==='dock'){s.mode='sea';s.x=835;s.y=405;fishing.phase='idle';lastDockState=false;toast('Embarcaste! Pesca à volta da ilha.')}else if(target==='shop'){shop()}else if(target==='market'){market()}else toast('Aproxima-te do cais, da loja ou da peixaria.')}else if(nearDock()){s.mode='land';s.x=570;s.y=405;fishing.phase='idle';toast('Atracaste. Bem-vindo de volta à ilha!')}else fishingAction();save();sync()}
 function blocked(x,y){const buildings=[{x:245,y:275,rx:70,ry:45},{x:435,y:275,rx:70,ry:45},{x:355,y:510,rx:60,ry:42}];if(buildings.some(b=>Math.abs(x-b.x)<b.rx&&Math.abs(y-b.y)<b.ry))return true;const trees=[[180,300],[205,380],[215,475],[280,520],[360,560],[455,535],[520,500],[550,300],[485,190],[410,170],[320,170],[180,410],[570,360],[250,190],[370,470],[505,320],[535,465]];return trees.some(p=>Math.hypot(x-p[0],y-(p[1]+13))<15)}
 function tick(t){let dt=Math.min((t-last)/1000||0,.04);last=t;elapsed+=dt;const speed=s.mode==='land'?125:165+(s.boat-1)*18;let nx=s.x+move.x*speed*dt,ny=s.y+move.y*speed*dt;if(Math.abs(move.x)+Math.abs(move.y)>.08){faceX=move.x;faceY=move.y;walkPhase+=dt*13}else walkPhase=0;if(s.mode==='land'){
-// Movimento livre temporário: remove colisões e limites apertados que podiam prender o jogador.
-s.x=clamp(nx,70,890);
-s.y=clamp(ny,80,650);
+// Mantém o jogador na ilha e no passadiço do cais, permitindo deslizar junto às margens.
+const tx=clamp(nx,70,890),ty=clamp(ny,80,650);
+if(walkableLand(tx,ty)){s.x=tx;s.y=ty}else if(walkableLand(tx,s.y)){s.x=tx}else if(walkableLand(s.x,ty)){s.y=ty}
 }else{
 if(onWater(nx,ny)||nearDock()){s.x=clamp(nx,45,930);s.y=clamp(ny,55,675)}
 const dockNow=nearDock();if(dockNow!==lastDockState){lastDockState=dockNow;sync()}
