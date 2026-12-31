@@ -4,12 +4,14 @@ const WORLD={w:960,h:720,shore:{x:385,y:357,rx:321,ry:267},dock:{x:735,y:405},wo
 let vw=0,vh=0,dpr=1,last=0,toastTimer=0,active=null,lastPrompt='',lastDockState=false,elapsed=0,walkPhase=0,faceX=0,faceY=1;
 const fishing={phase:'idle',wait:0,biteLeft:0,tension:0,progress:0,fishIndex:0};
 const saveKey='oceanQuestIslandSave';
+// Incrementa TEST_RESET_VERSION em cada atualização durante a fase de testes para iniciar uma sessão limpa.
+const TEST_RESET_VERSION=1;
 const s={x:385,y:430,mode:'land',coins:120,level:1,xp:0,caught:0,boat:1,rod:1,inventory:{}};
 const move={x:0,y:0};
 const fish=[['Sardinha','🐟',8],['Dourada','🐠',16],['Peixe-balão','🐡',23],['Atum','🐟',35],['Pérola','🦪',60]];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function resize(){dpr=Math.min(devicePixelRatio||1,2);vw=innerWidth;vh=innerHeight;canvas.width=vw*dpr;canvas.height=vh*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
-function load(){try{const raw=localStorage.getItem(saveKey);const data=JSON.parse(raw||'{}');Object.assign(s,data);if(raw&&!Object.prototype.hasOwnProperty.call(data,'started'))s.started=true}catch(e){}}
+function load(){try{const raw=localStorage.getItem(saveKey);const data=JSON.parse(raw||'{}');if(data.testResetVersion!==TEST_RESET_VERSION){localStorage.removeItem(saveKey);Object.assign(s,{x:385,y:430,mode:'land',coins:120,level:1,xp:0,caught:0,boat:1,rod:1,inventory:{},started:false,movementRecoveryV2:true,testResetVersion:TEST_RESET_VERSION});save();return}Object.assign(s,data)}catch(e){localStorage.removeItem(saveKey);Object.assign(s,{x:385,y:430,mode:'land',coins:120,level:1,xp:0,caught:0,boat:1,rod:1,inventory:{},started:false,movementRecoveryV2:true,testResetVersion:TEST_RESET_VERSION});save()}}
 function save(){try{localStorage.setItem(saveKey,JSON.stringify(s))}catch(e){}}
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');toastTimer=2}
 function distance(x,y,p){return Math.hypot(x-p.x,y-p.y)}
