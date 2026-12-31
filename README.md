@@ -1,28 +1,26 @@
-# Ocean Quest — Island Life (v0.3)
+# Ocean Quest — Island Life (v0.4)
 
-Protótipo top-down em pixel art, otimizado para Android.
+Protótipo top-down em pixel art, pensado para Android.
 
-## Mapa inicial
-Uma pequena ilha com casa, vegetação, caminhos, praia e um cais de madeira mais amplo. A baía fica imediatamente junto à ilha: não é necessário navegar para longe.
+## Um mapa contínuo
+A ilha e a baía fazem parte do mesmo cenário. A personagem caminha pela ilha, embarca no cais e navega livremente nas águas próximas. A pesca acontece diretamente no mar, sem trocar de página ou de mapa. O cais permanece perto e permite regressar à ilha.
 
-## Ciclo de jogo
-1. Explora a ilha a pé.
-2. Segue o caminho até ao cais.
-3. Usa o botão de ação para embarcar.
-4. Navega nas águas próximas e pesca.
-5. Aproxima-te do cais e usa **Atracar** para regressar à ilha. Também podes regressar através da mochila.
+## Locais da ilha
+- **Oficina:** melhora o barco e a cana de pesca.
+- **Peixaria:** vende o peixe capturado.
+- **Cais:** embarca e atraca.
+- **Casa, caminhos, árvores, rochas e praia:** dão forma à pequena ilha inicial.
 
 ## Controlos
-- Joystick: mover personagem ou barco.
-- Botão de ação: embarcar, pescar ou atracar, conforme a posição.
-- Mochila: consultar e vender peixe; regressar ao cais.
+- Joystick: mover a personagem ou o barco.
+- Botão de ação: interagir com edifícios, embarcar, pescar ou atracar.
+- Mochila: consultar as capturas.
 
-## Sistemas
-- Mapa compacto com ilha e baía próximas.
-- Cais de madeira com acesso para o barco.
-- Personagem e barco controláveis.
-- Pesca, inventário, moedas, experiência e níveis.
-- Progresso guardado localmente no navegador.
+## Progressão
+- Peixes com diferentes valores.
+- Moedas, experiência e níveis.
+- Melhorias de barco (velocidade) e cana (possibilidade de capturas raras).
+- Gravação local com localStorage.
 
 ## Executar
 Abrir `index.html` num navegador moderno ou publicar com GitHub Pages.
