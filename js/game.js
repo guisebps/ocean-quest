@@ -5,7 +5,7 @@ let vw=0,vh=0,dpr=1,last=0,toastTimer=0,active=null,lastPrompt='',lastDockState=
 const fishing={phase:'idle',wait:0,biteLeft:0,tension:0,progress:0,fishIndex:0};
 const saveKey='oceanQuestIslandSave';
 // Incrementa TEST_RESET_VERSION em cada atualização durante a fase de testes para iniciar uma sessão limpa.
-const TEST_RESET_VERSION=2;
+const TEST_RESET_VERSION=3;
 const s={x:385,y:430,mode:'land',coins:120,level:1,xp:0,caught:0,boat:1,rod:1,inventory:{}};
 const move={x:0,y:0};
 const fish=[['Sardinha','🐟',8],['Dourada','🐠',16],['Peixe-balão','🐡',23],['Atum','🐟',35],['Pérola','🦪',60]];
@@ -18,7 +18,7 @@ function distance(x,y,p){return Math.hypot(x-p.x,y-p.y)}
 function nearDock(){return distance(s.x,s.y,WORLD.dock)<88}
 function onIsland(x,y){const dx=(x-385)/315,dy=(y-365)/260;return dx*dx+dy*dy<.91||(x>565&&x<815&&y>370&&y<450)}
 function onWater(x,y){const dx=(x-385)/321,dy=(y-357)/267;return dx*dx+dy*dy>1.16&&x>45&&x<930&&y>55&&y<675}
-function walkableLand(x,y){const dx=(x-385)/315,dy=(y-365)/260;const islandBody=dx*dx+dy*dy<.91;const dockWalkway=x>=575&&x<=755&&y>=382&&y<=418;return islandBody||dockWalkway}
+function walkableLand(x,y){const dx=(x-385)/323,dy=(y-357)/270;const islandBody=dx*dx+dy*dy<1;const dockWalkway=x>=555&&x<=785&&y>=354&&y<=455;return islandBody||dockWalkway}
 function landTarget(){if(distance(s.x,s.y,WORLD.dock)<112)return 'dock';if(distance(s.x,s.y,WORLD.workshop)<77)return 'shop';if(distance(s.x,s.y,WORLD.market)<77)return 'market';return 'none'}
 function sync(){ $('coins').textContent=s.coins;$('level').textContent=s.level;$('place').textContent=s.mode==='land'?'SUNSHORE ISLAND':'BAÍA DE SUNSHORE';let prompt='';if(s.mode==='land'){const target=landTarget();if(target==='dock'){prompt='⚓<small>EMBARCAR</small>';$('quest').textContent='O barco espera por ti no cais.'}else if(target==='shop'){prompt='🛒<small>LOJA</small>';$('quest').textContent='Compra equipamento e prepara melhorias para o teu barco.'}else if(target==='market'){prompt='🐟<small>VENDER PEIXE</small>';$('quest').textContent='Leva as tuas capturas à peixaria.'}else{prompt='👋<small>INTERAGIR</small>';$('quest').textContent='Explora a ilha, visita a loja e a peixaria.'}}else if(nearDock()){prompt='🏝️<small>ATRACAR</small>';$('quest').textContent='Estás junto ao cais. Regressa à ilha.'}else if(fishing.phase==='waiting'){prompt='⏳<small>ESPERAR</small>';$('quest').textContent='A linha está na água. Observa a boia...'}else if(fishing.phase==='bite'){prompt='‼️<small>PUXAR!</small>';$('quest').textContent='A boia mexeu! Carrega agora para ferrar o peixe.'}else if(fishing.phase==='fight'){prompt='🎣<small>RECOLHER</small>';$('quest').textContent='Peixe na linha · progresso '+Math.round(fishing.progress)+'% · tensão '+Math.round(fishing.tension)+'%';}else{prompt='🎣<small>LANÇAR LINHA</small>';$('quest').textContent='Procura um bom sítio e lança a linha. Cada espécie exige paciência.'}if(prompt!==lastPrompt){$('action').innerHTML=prompt;lastPrompt=prompt}}
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
