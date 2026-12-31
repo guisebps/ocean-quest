@@ -5,7 +5,7 @@ let vw=0,vh=0,dpr=1,last=0,toastTimer=0,active=null,lastPrompt='',lastDockState=
 const fishing={phase:'idle',wait:0,biteLeft:0,tension:0,progress:0,fishIndex:0};
 const saveKey='oceanQuestIslandSave';
 // Incrementa TEST_RESET_VERSION em cada atualização durante a fase de testes para iniciar uma sessão limpa.
-const TEST_RESET_VERSION=4;
+const TEST_RESET_VERSION=5;
 const s={x:385,y:430,mode:'land',coins:120,level:1,xp:0,caught:0,boat:1,rod:1,inventory:{}};
 const move={x:0,y:0};
 const fish=[['Sardinha','🐟',8],['Dourada','🐠',16],['Peixe-balão','🐡',23],['Atum','🐟',35],['Pérola','🦪',60]];
@@ -74,6 +74,9 @@ if(walkableLand(tx,ty)){s.x=tx;s.y=ty}else if(walkableLand(tx,s.y)){s.x=tx}else 
 const currentRadius=((s.x-385)/321)**2+((s.y-357)/267)**2;
 const nextRadius=((nx-385)/321)**2+((ny-357)/267)**2;
 const escapingShore=!onWater(s.x,s.y)&&nextRadius>currentRadius;
+// O barco pode aproximar-se para atracar, mas não pode navegar para dentro do passadiço.
+const dockLane=ny>=365&&ny<=435;
+if(dockLane&&nx<s.x&&nx<675)nx=675;
 if(onWater(nx,ny)||nearDock()||escapingShore){s.x=clamp(nx,45,930);s.y=clamp(ny,55,675)}
 const dockNow=nearDock();if(dockNow!==lastDockState){lastDockState=dockNow;sync()}
 }updateFishing(dt);draw();if(toastTimer>0&&(toastTimer-=dt)<=0)$('toast').classList.remove('show');requestAnimationFrame(tick)}
