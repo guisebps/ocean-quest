@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071d2c">
+<title>Ocean Quest</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="game">
+<canvas id="world"></canvas>
+<header><strong>◈ OCEAN QUEST</strong><span>🪙 <b id="coins">120</b> · ⭐ Nv. <b id="level">1</b></span></header>
+<div class="mission"><small>MISSÃO ATUAL</small><b id="quest">Apanha 3 peixes para o pescador.</b><span id="count">0/3</span></div>
+<div id="toast"></div>
+<div class="controls"><div id="joystick"><i id="knob"></i></div><nav><button id="bag">▤<small>MOCHILA</small></button><button id="fish">🎣<small>PESCAR</small></button><button id="boat">⛵<small>BARCO</small></button></nav></div>
+<div class="modal hidden" id="modal"><section><button id="close">×</button><div id="content"></div></section></div>
+<div class="intro" id="intro"><div class="sun"></div><div class="island"></div><div class="sail">⛵</div><div class="intro-copy"><small>UMA AVENTURA COMEÇA NO HORIZONTE</small><h1>OCEAN<br><em>QUEST</em></h1><p>Explora. Pesca. Descobre.</p><button id="play">COMEÇAR A AVENTURA →</button></div></div>
+</main>
+<script src="js/game.js"></script>
+</body></html>
