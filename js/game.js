@@ -52,6 +52,23 @@ function interact(){if(s.mode==='land'){const target=landTarget();if(target==='d
 function blocked(x,y){const buildings=[{x:245,y:275,rx:70,ry:45},{x:435,y:275,rx:70,ry:45},{x:355,y:510,rx:60,ry:42}];if(buildings.some(b=>Math.abs(x-b.x)<b.rx&&Math.abs(y-b.y)<b.ry))return true;const trees=[[180,300],[205,380],[215,475],[280,520],[360,560],[455,535],[520,500],[550,300],[485,190],[410,170],[320,170],[180,410],[570,360],[250,190],[370,470],[505,320],[535,465]];return trees.some(p=>Math.hypot(x-p[0],y-(p[1]+13))<15)}
 function tick(t){let dt=Math.min((t-last)/1000||0,.04);last=t;elapsed+=dt;const speed=s.mode==='land'?125:165+(s.boat-1)*18;let nx=s.x+move.x*speed*dt,ny=s.y+move.y*speed*dt;if(Math.abs(move.x)+Math.abs(move.y)>.08){faceX=move.x;faceY=move.y;walkPhase+=dt*13}else walkPhase=0;if(s.mode==='land'){if(onIsland(nx,s.y)&&!blocked(nx,s.y))s.x=clamp(nx,55,900);if(onIsland(s.x,ny)&&!blocked(s.x,ny))s.y=clamp(ny,55,665)}else{if(onWater(nx,ny)||nearDock()){s.x=clamp(nx,45,930);s.y=clamp(ny,55,675)}const dockNow=nearDock();if(dockNow!==lastDockState){lastDockState=dockNow;sync()}}draw();if(toastTimer>0&&(toastTimer-=dt)<=0)$('toast').classList.remove('show');requestAnimationFrame(tick)}
 $('play').onclick=()=>{$('intro').classList.add('gone');load();s.started=true;sync();toast('Bem-vindo a Sunshore Island!');save()};$('action').onclick=interact;$('bag').onclick=bag;$('close').onclick=close;$('modal').onclick=e=>{if(e.target===$('modal'))close()};
-const joy=$('joystick'),knob=$('knob');function joyMove(e){if(active!==e.pointerId)return;let r=joy.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,len=Math.hypot(dx,dy),k=len>32?32/len:1;dx*=k;dy*=k;knob.style.transform='translate('+dx+'px,'+dy+'px)';move.x=dx/32;move.y=dy/32}joy.onpointerdown=e=>{active=e.pointerId;joy.setPointerCapture(active);joyMove(e)};joy.onpointermove=joyMove;function end(e){if(active===e.pointerId){active=null;move.x=move.y=0;knob.style.transform=''}}joy.onpointerup=end;joy.onpointercancel=end;
-load();if(s.mode==='land'&&s.x===555&&s.y===405){s.x=385;s.y=430}if(!Number.isFinite(s.rod))s.rod=1;if(s.started)$('intro').classList.add('gone');sync();requestAnimationFrame(tick);
+const joy=$('joystick'),knob=$('knob');
+function joyMove(e){if(active!==e.pointerId)return;const r=joy.getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;const len=Math.hypot(dx,dy),k=len>32?32/len:1;dx*=k;dy*=k;knob.style.transform='translate('+dx+'px,'+dy+'px)';move.x=dx/32;move.y=dy/32}
+joy.addEventListener('pointerdown',e=>{e.preventDefault();active=e.pointerId;joy.setPointerCapture(active);joyMove(e)});
+joy.addEventListener('pointermove',joyMove);
+function end(e){if(active===e.pointerId){active=null;move.x=0;move.y=0;knob.style.transform=''}}
+joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);joy.addEventListener('lostpointercapture',end);
+const keys={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
+const pressed=new Set();
+addEventListener('keydown',e=>{if(keys[e.key]){e.preventDefault();pressed.add(e.key);if(active===null){move.x=0;move.y=0;for(const k of pressed){move.x+=keys[k][0];move.y+=keys[k][1]}const len=Math.hypot(move.x,move.y)||1;move.x/=len;move.y/=len}}});
+addEventListener('keyup',e=>{if(keys[e.key]){pressed.delete(e.key);if(active===null){move.x=0;move.y=0;for(const k of pressed){move.x+=keys[k][0];move.y+=keys[k][1]}const len=Math.hypot(move.x,move.y)||1;move.x/=len;move.y/=len}}});
+addEventListener('blur',()=>{pressed.clear();if(active===null){move.x=0;move.y=0}});
+load();
+if(!Number.isFinite(Number(s.x))||!Number.isFinite(Number(s.y))){s.x=385;s.y=430}
+s.x=Number(s.x);s.y=Number(s.y);
+if(s.mode==='land'&&(!onIsland(s.x,s.y)||blocked(s.x,s.y))){s.x=385;s.y=430}
+if(s.mode==='land'&&s.x===555&&s.y===405){s.x=385;s.y=430}
+if(!Number.isFinite(s.rod))s.rod=1;
+if(s.started)$('intro').classList.add('gone');
+sync();requestAnimationFrame(tick);
 })();
