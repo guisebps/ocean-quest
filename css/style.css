@@ -6,3 +6,5 @@
 
 /* Reliable touch input */
 #joystick{touch-action:none;pointer-events:auto;z-index:4}.controls{pointer-events:none}.controls>*{pointer-events:auto}
+
+.modal .action.secondary{background:#386b68;color:#f0f7df;border:1px solid #a6d9a0}.modal .action:active,.right-controls button:active{transform:translateY(2px);filter:brightness(.92)}
