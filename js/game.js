@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext(
 const WORLD={w:960,h:720,shore:{x:385,y:357,rx:321,ry:267},dock:{x:735,y:405},workshop:{x:245,y:275},market:{x:435,y:275}};
 let vw=0,vh=0,dpr=1,last=0,toastTimer=0,active=null,lastPrompt='';
 const saveKey='oceanQuestIslandSave';
-const s={x:555,y:405,mode:'land',coins:120,level:1,xp:0,caught:0,boat:1,rod:1,inventory:{}};
+const s={x:385,y:430,mode:'land',coins:120,level:1,xp:0,caught:0,boat:1,rod:1,inventory:{}};
 const move={x:0,y:0};
 const fish=[['Sardinha','🐟',8],['Dourada','🐠',16],['Peixe-balão','🐡',23],['Atum','🐟',35],['Pérola','🦪',60]];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -51,5 +51,5 @@ function interact(){if(s.mode==='land'){const target=landTarget();if(target==='d
 function tick(t){let dt=Math.min((t-last)/1000||0,.04);last=t;const speed=s.mode==='land'?105:145+(s.boat-1)*18;let nx=s.x+move.x*speed*dt,ny=s.y+move.y*speed*dt;if(s.mode==='land'){if(onIsland(nx,ny)){s.x=clamp(nx,55,900);s.y=clamp(ny,55,665)}}else{if(onWater(nx,ny)||nearDock()){s.x=clamp(nx,45,930);s.y=clamp(ny,55,675)}const dockNow=nearDock();if(dockNow!==lastDockState){lastDockState=dockNow;sync()}}draw();if(toastTimer>0&&(toastTimer-=dt)<=0)$('toast').classList.remove('show');requestAnimationFrame(tick)}
 $('play').onclick=()=>{$('intro').classList.add('gone');load();sync();toast('Bem-vindo a Sunshore Island!');save()};$('action').onclick=interact;$('bag').onclick=bag;$('close').onclick=close;$('modal').onclick=e=>{if(e.target===$('modal'))close()};
 const joy=$('joystick'),knob=$('knob');function joyMove(e){if(active!==e.pointerId)return;let r=joy.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,len=Math.hypot(dx,dy),k=len>32?32/len:1;dx*=k;dy*=k;knob.style.transform='translate('+dx+'px,'+dy+'px)';move.x=dx/32;move.y=dy/32}joy.onpointerdown=e=>{active=e.pointerId;joy.setPointerCapture(active);joyMove(e)};joy.onpointermove=joyMove;function end(e){if(active===e.pointerId){active=null;move.x=move.y=0;knob.style.transform=''}}joy.onpointerup=end;joy.onpointercancel=end;
-load();if(!Number.isFinite(s.rod))s.rod=1;sync();requestAnimationFrame(tick);
+load();if(s.mode==='land'&&s.x===555&&s.y===405){s.x=385;s.y=430}if(!Number.isFinite(s.rod))s.rod=1;sync();requestAnimationFrame(tick);
 })();
